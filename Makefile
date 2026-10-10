@@ -7,7 +7,10 @@ DISPLAY_NAME   := Film Tether
 BUNDLE         := $(DISPLAY_NAME).app
 ARCH           := arm64
 CONFIG         := release
-BUILD_DIR      := .build/$(ARCH)-apple-macosx/$(CONFIG)
+# Ask SwiftPM where it puts products rather than assuming. Swift 6.4 moved
+# them from .build/<arch>-apple-macosx/<config> to .build/out/Products/<Config>,
+# and a hardcoded path kept re-signing a stale September binary for a day.
+BUILD_DIR      := $(shell swift build -c $(CONFIG) --arch $(ARCH) --show-bin-path 2>/dev/null || echo .build/$(ARCH)-apple-macosx/$(CONFIG))
 BINARY         := $(BUILD_DIR)/$(APP_NAME)
 DEBUG_BIN      := $(BUILD_DIR)/FilmTetherDebug
 

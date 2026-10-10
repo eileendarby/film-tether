@@ -2,6 +2,27 @@
 
 A dated log of code changes made to Film Tether. Newest first.
 
+## 2026-10-09 — The Makefile asks SwiftPM where the build went
+
+After the Xcode update, Swift 6.4's SwiftPM writes products to
+`.build/out/Products/<Config>`; the Makefile still read them from
+`.build/<arch>-apple-macosx/<config>`, a tree last written in September, so
+every bundle since re-signed that stale binary and reported OK while the
+tests — which compile for themselves — passed on the new code. `BUILD_DIR`
+now comes from `swift build --show-bin-path`.
+
+## 2026-10-09 — Show notes are threads; the public note is the caption
+
+The archive changed its show endpoints: `notes.private` and `notes.qc` are
+arrays of `{ id, note, author, created }` rather than strings (always
+present, oldest first, `created` null on migrated notes — undated is the
+fact), and `notes.public` is gone, replaced by `caption` at the top level —
+the show's published description. A show lookup was failing to decode on
+the first. The model follows the new shape, the show card reads `caption`
+(its [bracketed] phrases still search), and nothing changes in what is
+sent: Film Tether never wrote notes, and `createShow` sends only category,
+number and name.
+
 ## 2026-09-26 — Auto-crop never ends in a dead end
 
 When the detector finds no negative it used to stop with "set the crop by

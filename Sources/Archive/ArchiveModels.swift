@@ -85,7 +85,12 @@ public struct ArchiveShow: Codable, Equatable, Identifiable, Sendable {
     public var category: String?
     public var number: String?
     public var name: String?
+    /// The show's published description — "Martin Beck Theatre". Top level,
+    /// like an asset's caption, and writable; it renders on the public site
+    /// and stands in for an asset's caption. Not a note.
+    public var caption: String?
     public var date: ShowDate?
+    /// What the archive writes to itself. Read-only over the API.
     public var notes: ShowNotes?
 
     public struct ShowDate: Codable, Equatable, Sendable {
@@ -94,18 +99,29 @@ public struct ArchiveShow: Codable, Equatable, Identifiable, Sendable {
         public var day: Int?
     }
 
+    /// One note in a thread. `created` is null on every migrated note — the
+    /// old columns never recorded a date — and undated is the fact, not an
+    /// error.
+    public struct Note: Codable, Equatable, Identifiable, Sendable {
+        public var id: Int
+        public var note: String
+        public var author: String?
+        public var created: Int?
+    }
+
+    /// Each key is always present and always an array, oldest first.
     public struct ShowNotes: Codable, Equatable, Sendable {
-        public var `public`: String?
-        public var `private`: String?
-        public var qc: String?
+        public var `private`: [Note]
+        public var qc: [Note]
     }
 
     public init(id: String, category: String? = nil, number: String? = nil, name: String? = nil,
-                date: ShowDate? = nil, notes: ShowNotes? = nil) {
+                caption: String? = nil, date: ShowDate? = nil, notes: ShowNotes? = nil) {
         self.id = id
         self.category = category
         self.number = number
         self.name = name
+        self.caption = caption
         self.date = date
         self.notes = notes
     }

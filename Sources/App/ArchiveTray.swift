@@ -258,7 +258,7 @@ struct ArchiveTray: View {
                         .font(.system(size: 15, design: .monospaced))
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
-                    if let note = show.notes?.public, !note.isEmpty {
+                    if let note = show.caption, !note.isEmpty {
                         Text(Self.linkedNote(note))
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -268,7 +268,7 @@ struct ArchiveTray: View {
                                 archive.searchFromNote(term)
                                 return .handled
                             })
-                            .help("The show's notes. A [bracketed] phrase is a link: click it to search for it.")
+                            .help("The show's published description. A [bracketed] phrase is a link: click it to search for it.")
                     }
                 }
                 Spacer()

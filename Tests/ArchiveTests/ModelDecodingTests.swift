@@ -13,9 +13,9 @@ final class ModelDecodingTests: XCTestCase {
         let json = """
         {
           "id": "T00316", "category": "T", "number": "00316", "name": "The Iceman Cometh",
-          "photographer": 1,
+          "caption": "Martin Beck Theatre", "photographer": 1,
           "date": { "year": 1946, "month": 10, "day": 9 },
-          "notes": { "public": "Martin Beck Theatre", "private": null, "qc": null },
+          "notes": { "private": [ { "id": 41, "note": "kept in the back", "author": "Alex", "created": null } ], "qc": [] },
           "flags": { "have_negatives": false, "is_publicshow": true },
           "ibdb": { "shows": "", "productions": "", "venues": "" }
         }
@@ -24,13 +24,16 @@ final class ModelDecodingTests: XCTestCase {
         XCTAssertEqual(show.id, "T00316")
         XCTAssertEqual(show.number, "00316", "kept as text: that form is the identifier")
         XCTAssertEqual(show.date?.year, 1946)
-        XCTAssertEqual(show.notes?.public, "Martin Beck Theatre")
-        XCTAssertNil(show.notes?.private)
+        XCTAssertEqual(show.caption, "Martin Beck Theatre", "the published description, top level")
+        XCTAssertEqual(show.notes?.private.first?.note, "kept in the back")
+        XCTAssertEqual(show.notes?.private.first?.author, "Alex")
+        XCTAssertNil(show.notes?.private.first?.created, "undated is the fact on a migrated note")
+        XCTAssertEqual(show.notes?.qc, [])
         XCTAssertEqual(show.displayName, "The Iceman Cometh (1946)")
     }
 
     func testShowPageAndUnnamedShow() throws {
-        let json = #"{ "total": 1, "page": 1, "perpage": 2, "shows": [ { "id": "T00316", "name": null, "date": null } ] }"#
+        let json = #"{ "total": 1, "page": 1, "perpage": 2, "shows": [ { "id": "T00316", "name": null, "caption": null, "date": null, "notes": { "private": [], "qc": [] } } ] }"#
         let page = try decoder.decode(ShowPage.self, from: Data(json.utf8))
         XCTAssertEqual(page.total, 1)
         XCTAssertEqual(page.shows.first?.displayName, "T00316")
