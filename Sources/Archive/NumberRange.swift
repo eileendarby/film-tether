@@ -92,7 +92,7 @@ public struct NumberRange: Equatable, Hashable, Codable, Sendable {
     public func index(of text: String) -> Int? {
         let t = text.trimmingCharacters(in: .whitespaces).uppercased()
         guard !t.isEmpty else { return nil }
-        if case .suffixes(let number, let first, _) = kind, t.count == 1, t.first!.isLetter {
+        if case .suffixes(let number, _, _) = kind, t.count == 1, t.first!.isLetter {
             return index(of: "\(number)\(t)")
         }
         let wanted = Self.normalize(t)

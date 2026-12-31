@@ -195,8 +195,8 @@ final class ArchiveModel: ObservableObject {
         engine = e
         let saved = pendingJobs
         pendingJobs = []
-        Task {
-            await e.setListener { [weak self] jobs in
+        Task { [weak self] in
+            await e.setListener { jobs in
                 Task { @MainActor in self?.jobsChanged(jobs) }
             }
             await e.load(saved)
@@ -866,9 +866,9 @@ final class ArchiveModel: ObservableObject {
             renderPoll = Task { [weak self] in
                 while !Task.isCancelled {
                     try? await Task.sleep(nanoseconds: 15_000_000_000)
-                    guard let self, let engine = await self.engine else { return }
+                    guard let self, let engine = self.engine else { return }
                     await engine.pollRendered()
-                    if await !self.jobs.contains(where: { $0.state == .complete }) { break }
+                    if !self.jobs.contains(where: { $0.state == .complete }) { break }
                 }
                 await MainActor.run { self?.renderPoll = nil }
             }

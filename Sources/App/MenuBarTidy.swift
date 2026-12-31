@@ -32,7 +32,7 @@ enum MenuBarTidy {
     /// see the note on `onTidied`. Window tabbing is handled at the source
     /// instead, for exactly that reason.
     private static let unwantedActions: Set<Selector> = [
-        Selector(("toggleSidebar:")),
+        #selector(NSSplitViewController.toggleSidebar(_:)),
     ]
 
     static func install() {

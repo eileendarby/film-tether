@@ -2,6 +2,24 @@
 
 A dated log of code changes made to Film Tether. Newest first.
 
+## 2026-12-31 — Quiet the Swift 6.4 warnings
+
+The rebuilt Mac compiles with Swift 6.4, whose new diagnostics flagged four
+spots. None changed behaviour:
+
+- `Sources/Archive/NumberRange.swift` — an unused `first` binding in the
+  suffix-run pattern is now `_`.
+- `Sources/App/MenuBarTidy.swift` — the sidebar selector is written with
+  `#selector(NSSplitViewController.toggleSidebar(_:))` rather than built
+  from a string, so the compiler checks it.
+- `Sources/App/ArchiveModel.swift` — the engine-listener task captures
+  `self` weakly at the outer closure, where the note asked for it, instead
+  of only in the inner one; and the render-polling task, which already runs
+  on the main actor, no longer `await`s the model's own properties.
+
+The release build is warning-free again apart from the linker's note that
+brew's libgphoto2 targets a newer macOS than the app, which is expected.
+
 ## 2026-10-09 — The Makefile asks SwiftPM where the build went
 
 After the Xcode update, Swift 6.4's SwiftPM writes products to
